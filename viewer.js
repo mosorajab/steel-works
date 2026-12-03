@@ -1,51 +1,80 @@
 import * as THREE from './vendor/three.module.min.js';
-import { products } from './models.js?v=8169a51c486d';
+import { products } from './models.js?v=396f248bb611';
+
+function proceduralTexture(size, sample) {
+  const pixels = new Uint8Array(size * size * 4);
+  for (let row = 0; row < size; row += 1) {
+    for (let column = 0; column < size; column += 1) {
+      const u = (column + 0.5) * 2 / size - 1;
+      const v = (row + 0.5) * 2 / size - 1;
+      pixels.set(sample(u, v), (row * size + column) * 4);
+    }
+  }
+  const texture = new THREE.DataTexture(pixels, size, size, THREE.RGBAFormat);
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 function studioLight(renderer) {
   const room = new THREE.Scene();
-  room.background = new THREE.Color(0x6c6f72);
+  room.background = new THREE.Color(0x60676c);
+
+  // A soft edge on each source keeps long specular highlights continuous across bends.
+  const diffusion = proceduralTexture(64, (x, y) => {
+    const edge = Math.max(Math.abs(x), Math.abs(y));
+    const intensity = (1 - THREE.MathUtils.smoothstep(edge, 0.35, 1)) * 255;
+    return [255, 255, 255, intensity];
+  });
   const panels = [
-    { color: [3.9, 4.0, 4.1], position: [-4.5, 5.5, 3], size: [6.5, 4.5] },
-    { color: [1.35, 1.43, 1.53], position: [4, 0.8, 4.5], size: [3, 6] },
-    { color: [2.1, 2.15, 2.18], position: [1.5, 4.2, -5], size: [6, 2.2] },
-    { color: [0.76, 0.75, 0.72], position: [-1, -4, 1], size: [9, 9] },
+    // Oversized front softbox, ceiling bounce, narrow rim, side and floor cards.
+    { color: [3.55, 3.59, 3.63], position: [-3.8, 5.9, 3.8], size: [8.2, 5.8] },
+    { color: [1.78, 1.80, 1.83], position: [-0.4, 6.4, -1.2], size: [7.5, 5.6] },
+    { color: [2.28, 2.37, 2.48], position: [2.9, 3.7, -5.2], size: [6.0, 1.7] },
+    { color: [0.96, 1.0, 1.03], position: [5.3, 0.5, 3.7], size: [4.8, 6.3] },
+    { color: [0.65, 0.65, 0.64], position: [-1, -4.6, 0.5], size: [10, 9] },
   ];
   for (const panel of panels) {
     const source = new THREE.Mesh(new THREE.PlaneGeometry(...panel.size), new THREE.MeshBasicMaterial({
       color: new THREE.Color().setRGB(...panel.color),
+      map: diffusion,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
     }));
     source.position.set(...panel.position);
-    source.lookAt(0, 0, 0);
+    source.lookAt(0, 0.4, 0);
     room.add(source);
   }
 
   const generator = new THREE.PMREMGenerator(renderer);
-  const environment = generator.fromScene(room, 0.033, 0.1, 25);
+  const environment = generator.fromScene(room, 0.025, 0.1, 25);
   generator.dispose();
   room.traverse((object) => {
     object.geometry?.dispose();
     object.material?.dispose();
   });
+  diffusion.dispose();
   return environment;
 }
 
 function contactShadow() {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const context = canvas.getContext('2d');
-  const gradient = context.createRadialGradient(64, 64, 1, 64, 64, 63);
-  gradient.addColorStop(0, 'rgba(29,33,24,.46)');
-  gradient.addColorStop(0.5, 'rgba(29,33,24,.29)');
-  gradient.addColorStop(1, 'rgba(29,33,24,0)');
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 128, 128);
+  const mask = proceduralTexture(128, (x, y) => {
+    const near = 0.34 * Math.exp(-1.5 * ((x / 0.62) ** 4 + (y / 0.39) ** 4));
+    const spread = 0.15 * Math.exp(-2.7 * (((x - 0.09) / 0.82) ** 2 + ((y + 0.13) / 0.73) ** 2));
+    const softEdge = 1 - THREE.MathUtils.smoothstep(Math.max(Math.abs(x), Math.abs(y)), 0.73, 1);
+    return [255, 255, 255, (near + spread) * softEdge * 255];
+  });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({
-    map: new THREE.CanvasTexture(canvas),
+    color: 0x202b32,
+    map: mask,
     transparent: true,
     depthWrite: false,
+    toneMapped: false,
   }));
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -0.045;
+  shadow.position.y = -0.027;
   return shadow;
 }
 
@@ -57,17 +86,17 @@ export function createViewer(canvas, { preserveDrawingBuffer = true, onContextLo
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.06;
 
   const scene = new THREE.Scene();
   let environment = studioLight(renderer);
   scene.environment = environment.texture;
-  scene.add(new THREE.HemisphereLight(0xf7f4ee, 0x797b7c, 1.45));
-  const key = new THREE.DirectionalLight(0xfff9f1, 2.3);
-  key.position.set(-3.4, 6.0, 4.5);
+  scene.add(new THREE.HemisphereLight(0xf3f5f7, 0x777b7e, 1.12));
+  const key = new THREE.DirectionalLight(0xfffbf6, 1.6);
+  key.position.set(-3.8, 5.9, 3.8);
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xdbe5ee, 0.43);
-  fill.position.set(4, 3, 1);
+  const fill = new THREE.DirectionalLight(0xe3ecf5, 0.36);
+  fill.position.set(5.3, 0.5, 3.7);
   scene.add(fill);
 
   const pivot = new THREE.Group();
@@ -152,7 +181,8 @@ export function createViewer(canvas, { preserveDrawingBuffer = true, onContextLo
       active = entry.model;
       pivot.add(active);
       focus.set(0, entry.height * (current.focusHeight ?? 0.48), 0);
-      shadow.scale.set(...current.shadow, 1);
+      const [shadowWidth, shadowDepth] = current.shadow;
+      shadow.scale.set(shadowWidth * 1.28, shadowDepth * 1.6, 1);
       shadow.visible = name !== 'planner';
       targetYaw = current.yaw;
       targetPitch = current.pitch;

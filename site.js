@@ -115,7 +115,7 @@ function initializeDetails() {
   }
 
   function getViewer() {
-    viewerPromise ??= import('./viewer.js?v=16d6764132f1')
+    viewerPromise ??= import('./viewer.js?v=7105ce7cdd14')
       .then(({ createViewer }) => {
         viewer = createViewer(canvas, {
           onContextLost(lost) {
@@ -168,7 +168,7 @@ function initializeDetails() {
 
   for (const { element } of rooms) {
     const openDetail = element.querySelector('.room-open');
-    const sourcePoster = element.querySelector('.room-poster');
+    const { poster: posterSource, posterAlt } = openDetail.dataset;
     const exhibit = element.dataset.exhibit;
     const [summary, details] = element.querySelectorAll('#details-' + exhibit + ' p');
     openDetail.setAttribute('aria-haspopup', 'dialog');
@@ -183,8 +183,8 @@ function initializeDetails() {
       kicker.textContent = element.querySelector('.room-heading .eyebrow').textContent.trim();
       intro.textContent = summary.textContent.trim();
       description.textContent = details.textContent.trim();
-      poster.src = sourcePoster.currentSrc || sourcePoster.src;
-      poster.alt = sourcePoster.alt;
+      poster.src = posterSource;
+      poster.alt = posterAlt;
 
       try {
         dialog.showModal();

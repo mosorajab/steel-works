@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./site.css?v=98de8d6a723f">
-  <script type="module" src="./site.js?v=6bfdcad2638a"></script>
+  <link rel="stylesheet" href="./site.css?v=8d3dd076a2b6">
+  <script type="module" src="./site.js?v=617e577c269a"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -56,14 +56,18 @@
     <section class="room" id="tray" data-exhibit="tray" aria-labelledby="tray-title">
       <div class="room-inner">
         <div class="room-stage">
-          <div class="room-architecture" aria-hidden="true"><span class="room-plinth"></span></div>
+          <picture class="installation-scene">
+            <source media="(max-width: 42rem)" srcset="./assets/tray-installation-mobile.webp" width="650" height="992">
+            <img src="./assets/tray-installation.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Light grazes a shallow silver tray with clean, closed corners on a dark gallery plinth.">
+          </picture>
           <header class="room-heading">
             <p class="eyebrow">Room 01 / 04</p>
             <h2 id="tray-title">Catchall Tray</h2>
           </header>
           <div class="room-art">
-            <a class="room-open" href="#details-tray" aria-label="View details for the Catchall Tray">
-              <img class="room-poster" src="./assets/tray-satin.webp" width="1000" height="716" loading="lazy" alt="Thin silver sheet-metal tray with a rectangular base, flared edges, and open diagonal corner cuts.">
+            <a class="room-open" href="#details-tray" aria-label="View details for the Catchall Tray"
+              data-poster="./assets/tray-studio.webp"
+              data-poster-alt="Thin silver sheet-metal tray with a rectangular base and four folded sides meeting flush at mitred corners.">
               <span class="room-action" aria-hidden="true">View details</span>
             </a>
           </div>
@@ -71,7 +75,7 @@
         <div class="room-caption">
           <div class="room-copy" id="details-tray">
             <p>A place to set things down.</p>
-            <p>A thin rectangular blank turns up at each edge into a shallow tray. Its flared sides meet at open, 45° corner cuts. Set it by the door for keys and the small things you empty from your pockets.</p>
+            <p>A thin rectangular sheet folds up into a shallow tray. Its four sides meet flush at 45° mitres. Set it by the door for keys and the small things you empty from your pockets.</p>
           </div>
         </div>
       </div>
@@ -80,14 +84,18 @@
     <section class="room" id="incense" data-exhibit="incense" aria-labelledby="incense-title">
       <div class="room-inner">
         <div class="room-stage">
-          <div class="room-architecture" aria-hidden="true"><span class="room-plinth"></span></div>
+          <picture class="installation-scene">
+            <source media="(max-width: 42rem)" srcset="./assets/incense-installation-mobile.webp" width="650" height="992">
+            <img src="./assets/incense-installation.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Soft light frames an upright incense stick in a folded silver holder.">
+          </picture>
           <header class="room-heading">
             <p class="eyebrow">Room 02 / 04</p>
             <h2 id="incense-title">Incense Holder</h2>
           </header>
           <div class="room-art">
-            <a class="room-open" href="#details-incense" aria-label="View details for the Incense Holder">
-              <img class="room-poster" src="./assets/incense-satin.webp" width="1000" height="716" loading="lazy" alt="A smooth silver sheet with a flat ash-catching apron, two tight rounded folds, and an upright incense stick.">
+            <a class="room-open" href="#details-incense" aria-label="View details for the Incense Holder"
+              data-poster="./assets/incense-studio.webp"
+              data-poster-alt="A smooth silver sheet with a flat ash-catching apron, two tight rounded folds, and an upright incense stick.">
               <span class="room-action" aria-hidden="true">View details</span>
             </a>
           </div>
@@ -104,14 +112,18 @@
     <section class="room" id="magazine" data-exhibit="magazine" aria-labelledby="magazine-title">
       <div class="room-inner">
         <div class="room-stage">
-          <div class="room-architecture" aria-hidden="true"><span class="room-plinth"></span></div>
+          <picture class="installation-scene">
+            <source media="(max-width: 42rem)" srcset="./assets/magazine-installation-mobile.webp" width="650" height="992">
+            <img src="./assets/magazine-installation.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="An open magazine rests on a folded steel stand in a softly lit gallery bay.">
+          </picture>
           <header class="room-heading">
             <p class="eyebrow">Room 03 / 04</p>
             <h2 id="magazine-title">Magazine Stand</h2>
           </header>
           <div class="room-art">
-            <a class="room-open" href="#details-magazine" aria-label="View details for the Magazine Stand">
-              <img class="room-poster" src="./assets/magazine-satin.webp" width="1000" height="716" loading="lazy" alt="An open magazine rests across two inward-sloping supports on a single folded silver steel frame.">
+            <a class="room-open" href="#details-magazine" aria-label="View details for the Magazine Stand"
+              data-poster="./assets/magazine-studio.webp"
+              data-poster-alt="An open magazine rests across two inward-sloping supports on a single folded silver steel frame.">
               <span class="room-action" aria-hidden="true">View details</span>
             </a>
           </div>
@@ -128,14 +140,18 @@
     <section class="room" id="planner" data-exhibit="planner" aria-labelledby="planner-title">
       <div class="room-inner">
         <div class="room-stage">
-          <div class="room-architecture" aria-hidden="true"><span class="room-plinth"></span></div>
+          <picture class="installation-scene">
+            <source media="(max-width: 42rem)" srcset="./assets/planner-installation-mobile.webp" width="650" height="992">
+            <img src="./assets/planner-installation.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="A softly lit steel panel displays a small arrangement of magnetic notes on the gallery wall.">
+          </picture>
           <header class="room-heading">
             <p class="eyebrow">Room 04 / 04</p>
             <h2 id="planner-title">Wall Planner</h2>
           </header>
           <div class="room-art">
-            <a class="room-open" href="#details-planner" aria-label="View details for the Wall Planner">
-              <img class="room-poster" src="./assets/planner-satin.webp" width="1000" height="716" loading="lazy" alt="Rectangular silver steel wall planner with three paper notes held by round magnets.">
+            <a class="room-open" href="#details-planner" aria-label="View details for the Wall Planner"
+              data-poster="./assets/planner-studio.webp"
+              data-poster-alt="Rectangular silver steel wall planner with three paper notes held by round magnets.">
               <span class="room-action" aria-hidden="true">View details</span>
             </a>
           </div>

@@ -58,109 +58,78 @@ function flatSheet(points, { holes = [], depth = thickness, bevel = 0.009 } = {}
 }
 
 function tray() {
-  const group = new THREE.Group();
-  const width = 4.42;
-  const depth = 2.22;
+  const halfWidth = 2.21;
+  const halfDepth = 1.11;
   const gauge = 0.029;
   const radius = 0.145;
-  const bend = 0.92;
-  const diagonal = 0.23;
+  const bend = Math.PI / 4;
   const wall = 0.42;
   const baseY = gauge / 2;
 
-  add(group, box(width, gauge, depth), 0, baseY, 0);
+  const profile = Array.from({ length: 13 }, (_, index) => {
+    const angle = index * bend / 12;
+    return { angle, rise: radius * (1 - Math.cos(angle)), run: radius * Math.sin(angle) };
+  });
+  const shoulder = profile.at(-1);
+  const rim = {
+    angle: bend,
+    rise: shoulder.rise + Math.sin(bend) * wall,
+    run: shoulder.run + Math.cos(bend) * wall,
+  };
+  profile.push(rim);
 
-  function foldSide(span) {
-    const profile = [];
-    const halfSpan = span / 2 - 0.012;
-    for (let index = 0; index <= 12; index += 1) {
-      const angle = index * bend / 12;
-      profile.push({
-        halfSpan,
-        y: radius * (1 - Math.cos(angle)),
-        z: radius * Math.sin(angle),
-        angle,
-      });
-    }
-    const last = profile.at(-1);
-    for (const distance of [wall - diagonal, wall]) {
-      profile.push({
-        halfSpan: halfSpan - Math.max(0, distance - (wall - diagonal)),
-        y: last.y + Math.sin(bend) * distance,
-        z: last.z + Math.cos(bend) * distance,
-        angle: bend,
-      });
-    }
+  const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+  const directions = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+  const positions = [];
+  const normals = [];
+  const indices = [];
 
-    const positions = [];
-    const normals = [];
-    const indices = [];
+  function vertex(point, [x, z], face, normal) {
+    const index = positions.length / 3;
+    const offset = face * gauge / 2;
+    const run = point.run - offset * Math.sin(point.angle);
+    positions.push(x * (halfWidth + run), baseY + point.rise + offset * Math.cos(point.angle), z * (halfDepth + run));
+    normals.push(...normal);
+    return index;
+  }
 
-    function vertex(point, side, face, faceNormal) {
-      const index = positions.length / 3;
-      const offset = face * gauge / 2;
-      const yNormal = Math.cos(point.angle);
-      const zNormal = -Math.sin(point.angle);
-      positions.push(point.halfSpan * side, point.y + yNormal * offset, point.z + zNormal * offset);
-      normals.push(...(faceNormal || [0, yNormal * face, zNormal * face]));
-      return index;
-    }
+  const top = corners.map((corner) => vertex(profile[0], corner, 1, [0, 1, 0]));
+  const bottom = corners.map((corner) => vertex(profile[0], corner, -1, [0, -1, 0]));
+  indices.push(top[0], top[1], top[2], top[0], top[2], top[3]);
+  indices.push(bottom[0], bottom[2], bottom[1], bottom[0], bottom[3], bottom[2]);
 
+  // Each neighboring side uses the same corner on every ring. Equal out-travel
+  // along both axes forms the 45-degree miter without opening a notch.
+  for (const [side, [x, z]] of directions.entries()) {
+    const from = corners[side];
+    const to = corners[(side + 1) % corners.length];
     for (const face of [1, -1]) {
       const first = positions.length / 3;
       for (const [index, point] of profile.entries()) {
-        vertex(point, -1, face);
-        vertex(point, 1, face);
+        const inward = -face * Math.sin(point.angle);
+        const normal = [x * inward, face * Math.cos(point.angle), z * inward];
+        vertex(point, from, face, normal);
+        vertex(point, to, face, normal);
         if (index === profile.length - 1) continue;
         const a = first + 2 * index;
-        if (face > 0) indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+        if (face === 1) indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
         else indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
       }
     }
 
-    // Each flank is a cut edge, with the last 45° relief left open at the corner.
-    for (const side of [-1, 1]) {
-      for (let index = 0; index < profile.length - 1; index += 1) {
-        const start = profile[index];
-        const end = profile[index + 1];
-        const edge = new THREE.Vector3(
-          (end.halfSpan - start.halfSpan) * side, end.y - start.y, end.z - start.z,
-        );
-        const gaugeDirection = new THREE.Vector3(0, Math.cos(start.angle), -Math.sin(start.angle));
-        const normal = gaugeDirection.cross(edge).normalize().multiplyScalar(side).toArray();
-        const a = vertex(start, side, 1, normal);
-        const b = vertex(start, side, -1, normal);
-        const c = vertex(end, side, 1, normal);
-        const d = vertex(end, side, -1, normal);
-        if (side > 0) indices.push(a, c, b, b, c, d);
-        else indices.push(a, b, c, b, d, c);
-      }
-    }
-    const end = profile.at(-1);
-    const cut = [0, Math.sin(bend), Math.cos(bend)];
-    const a = vertex(end, -1, 1, cut);
-    const b = vertex(end, -1, -1, cut);
-    const c = vertex(end, 1, 1, cut);
-    const d = vertex(end, 1, -1, cut);
+    const edgeNormal = [x * Math.cos(bend), Math.sin(bend), z * Math.cos(bend)];
+    const a = vertex(rim, from, 1, edgeNormal);
+    const b = vertex(rim, from, -1, edgeNormal);
+    const c = vertex(rim, to, 1, edgeNormal);
+    const d = vertex(rim, to, -1, edgeNormal);
     indices.push(a, b, c, b, d, c);
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-    geometry.setIndex(indices);
-    return new THREE.Mesh(geometry, rawSteel());
   }
 
-  for (const [span, offset, angle] of [
-    [width, depth / 2, 0], [width, depth / 2, Math.PI],
-    [depth, width / 2, Math.PI / 2], [depth, width / 2, -Math.PI / 2],
-  ]) {
-    const edge = new THREE.Group();
-    edge.rotation.y = angle;
-    add(edge, foldSide(span), 0, baseY, offset);
-    group.add(edge);
-  }
-  return group;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setIndex(indices);
+  return new THREE.Mesh(geometry, rawSteel());
 }
 
 function incense() {
@@ -497,7 +466,7 @@ function planner() {
 }
 
 export const products = {
-  tray: { build: tray, yaw: -0.55, pitch: 0.71, width: 6.3, shadow: [4.9, 2.64] },
+  tray: { build: tray, yaw: -0.55, pitch: 0.63, width: 6.72, shadow: [5.05, 2.8] },
   incense: { build: incense, yaw: -0.52, pitch: 0.39, width: 6.85, focusHeight: 0.34, shadow: [2.7, 3.65] },
   magazine: { build: magazine, yaw: -0.28, pitch: 0.17, width: 5.7, shadow: [3.55, 2.05] },
   planner: { build: planner, yaw: -0.28, pitch: 0.14, width: 5.6, shadow: [4.6, 1.3] },

@@ -92,7 +92,7 @@ button { color: inherit; font: inherit; }
   text-transform: uppercase;
 }
 .welcome-copy .eyebrow { color: #f0f4f5; }
-.welcome-copy h1, .room-heading h2, .detail-copy h2 {
+.welcome-copy h1, .detail-copy h2 {
   font-family: var(--serif);
   font-weight: 400;
   letter-spacing: -.035em;
@@ -283,27 +283,37 @@ button { color: inherit; font: inherit; }
   opacity: calc(.5 + .23 * (1 - var(--scene-enter)) + .15 * var(--scene-exit));
   content: "";
 }
+.room-stage::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: radial-gradient(ellipse 36rem 14rem at 0 0, #11191ddd, #11191d89 54%, transparent);
+  pointer-events: none;
+  content: "";
+}
 .room-heading {
   position: absolute;
   z-index: 3;
-  inset: clamp(.95rem, 3vw, 2.75rem) auto auto var(--gutter);
+  inset: clamp(1.4rem, 4.2vw, 3.65rem) auto auto var(--gutter);
   display: grid;
-  gap: .3rem;
+  gap: .42rem;
   max-width: calc(100% - 2 * var(--gutter));
-  padding: .64rem .77rem .72rem;
-  border-inline-start: 1px solid #9a9a87;
-  background: #f4f3ecf2;
-  color: var(--ink);
+  color: #fafaf6;
+  text-shadow: 0 1px .6rem #11191d69;
   pointer-events: none;
 }
 .room-heading .eyebrow {
+  color: inherit;
   white-space: nowrap;
-  letter-spacing: .08em;
-  font-size: .65rem;
+  letter-spacing: .14em;
+  font-size: .7rem;
 }
 .room-heading h2 {
-  font-size: clamp(1.55rem, 2.45vw, 2.15rem);
-  line-height: .94;
+  font-family: "Instrument Sans", var(--sans);
+  font-size: clamp(1.75rem, 3.35vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -.043em;
+  line-height: 1.02;
 }
 .room-art {
   position: absolute;
@@ -516,9 +526,6 @@ body:has(.exhibit-dialog[open]) { overflow: hidden; }
   .gallery-enhanced .installation-scene {
     transform: scale(calc(1 + .016 * var(--scene-enter) + .012 * var(--scene-exit)));
   }
-  .room-heading { gap: .38rem; }
-  .room-heading h2 { font-size: 1.45rem; }
-  .room-heading .eyebrow { font-size: .59rem; }
   .room-caption { flex-direction: column; gap: .63rem; }
   .exhibit-dialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
   .detail-layout { grid-template-columns: minmax(0, 1fr); }
@@ -531,8 +538,6 @@ body:has(.exhibit-dialog[open]) { overflow: hidden; }
 @media (max-width: 23rem) {
   .site-name { font-size: 1rem; }
   .entry-link { font-size: .83rem; }
-  .room-heading { padding-inline: .48rem; }
-  .room-heading h2 { font-size: 1.33rem; }
   .detail-tools button { padding-inline: .49rem; }
 }
 

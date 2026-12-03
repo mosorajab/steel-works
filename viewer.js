@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import { products } from './models.js?v=396f248bb611';
+import { products } from './models.js?v=2f78b9b6493d';
 
 function proceduralTexture(size, sample) {
   const pixels = new Uint8Array(size * size * 4);

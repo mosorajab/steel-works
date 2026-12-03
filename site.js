@@ -63,14 +63,12 @@ function initializeDetails() {
   const description = dialog.querySelector('#detail-description');
   const poster = dialog.querySelector('.detail-poster');
   const mount = dialog.querySelector('.detail-model');
-  const open3d = dialog.querySelector('.enable-model');
   const controls = dialog.querySelector('.model-controls');
   const status = dialog.querySelector('.model-status');
   const closeDetail = dialog.querySelector('.close-detail');
   const rotateLeft = controls.querySelector('.rotate-left');
   const rotateRight = controls.querySelector('.rotate-right');
   const resetView = controls.querySelector('.reset-view');
-  const close3d = controls.querySelector('.close-model');
 
   const canvas = document.createElement('canvas');
   canvas.className = 'room-canvas';
@@ -79,6 +77,7 @@ function initializeDetails() {
   let trigger;
   let modelSession;
   let viewer;
+  let viewerModule;
   let viewerPromise;
   let contextLost = false;
   let pointer;
@@ -99,7 +98,7 @@ function initializeDetails() {
     if (id !== undefined && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
   }
 
-  function closeModel({ restoreFocus = false, message = '' } = {}) {
+  function closeModel(message = '') {
     const controlsHadFocus = controls.contains(document.activeElement);
     modelSession = undefined;
     stopDragging();
@@ -108,19 +107,25 @@ function initializeDetails() {
     canvas.remove();
 
     dialog.dataset.modelState = 'still';
-    open3d.hidden = false;
-    controls.hidden = true;
     status.textContent = message;
-    if (dialog.open && (restoreFocus || controlsHadFocus)) open3d.focus({ preventScroll: true });
+    if (dialog.open && controlsHadFocus) closeDetail.focus({ preventScroll: true });
+  }
+
+  function loadViewerModule() {
+    viewerModule ??= import('./viewer.js?v=3e7f049ff599').catch((error) => {
+      viewerModule = undefined;
+      throw error;
+    });
+    return viewerModule;
   }
 
   function getViewer() {
-    viewerPromise ??= import('./viewer.js?v=7105ce7cdd14')
+    viewerPromise ??= loadViewerModule()
       .then(({ createViewer }) => {
         viewer = createViewer(canvas, {
           onContextLost(lost) {
             contextLost = lost;
-            if (lost && modelSession) closeModel({ message: '3D was interrupted. The still view is available.' });
+            if (lost && modelSession) closeModel('The 3D view was interrupted.');
           },
         });
         return viewer;
@@ -140,28 +145,28 @@ function initializeDetails() {
     status.textContent = 'Loading 3D view…';
 
     try {
+      // Give the still image a paint before initializing the WebGL renderer.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (modelSession !== session || !dialog.open) return;
       const ready = await getViewer();
       if (modelSession !== session || !dialog.open) return;
       if (!ready || contextLost) {
-        closeModel({ message: '3D is unavailable. The still view is available.' });
+        closeModel('3D is unavailable in this browser.');
         return;
       }
 
-      const openHadFocus = document.activeElement === open3d;
       mount.append(canvas);
-      dialog.dataset.modelState = 'interactive';
-      ready.show(session.exhibit);
+      ready.resize(mount.clientWidth, mount.clientHeight);
       ready.setVisible(true);
-      resizeModel();
+      ready.show(session.exhibit, { animate: false });
+      ready.drawFrame();
+      dialog.dataset.modelState = 'interactive';
       resizeObserver?.observe(mount);
 
-      controls.hidden = false;
-      open3d.hidden = true;
-      status.textContent = 'Drag to rotate or use the rotation controls.';
-      if (openHadFocus) rotateLeft.focus({ preventScroll: true });
+      status.textContent = 'Drag to rotate or use the controls.';
     } catch {
       if (modelSession === session && dialog.open) {
-        closeModel({ message: '3D could not load. The still view is available.' });
+        closeModel('The 3D view could not load.');
       }
     }
   }
@@ -194,6 +199,7 @@ function initializeDetails() {
       event.preventDefault();
       trigger = openDetail;
       closeDetail.focus({ preventScroll: true });
+      openModel();
     });
   }
 
@@ -210,11 +216,9 @@ function initializeDetails() {
     trigger = undefined;
   });
 
-  open3d.addEventListener('click', openModel);
   rotateLeft.addEventListener('click', () => viewer?.rotate(-Math.PI / 6));
   rotateRight.addEventListener('click', () => viewer?.rotate(Math.PI / 6));
   resetView.addEventListener('click', () => viewer?.reset());
-  close3d.addEventListener('click', () => closeModel({ restoreFocus: true }));
 
   canvas.addEventListener('pointerdown', (event) => {
     if (!modelSession || pointer || event.button !== 0) return;
@@ -231,6 +235,17 @@ function initializeDetails() {
     viewer.rotate(dx * 0.011, dy * 0.008, true);
   });
   canvas.addEventListener('lostpointercapture', stopDragging);
+
+  const guide = document.querySelector('.gallery-guide');
+  if (guide && 'IntersectionObserver' in window && !navigator.connection?.saveData) {
+    const prefetch = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      prefetch.disconnect();
+      loadViewerModule().catch(() => {});
+    }, { rootMargin: '180px' });
+    prefetch.observe(guide);
+  }
+
   document.documentElement.classList.add('has-exhibit-dialog');
 }
 

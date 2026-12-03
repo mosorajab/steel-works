@@ -139,7 +139,10 @@ function incense() {
   const crest = 0.68;
   const rearEdge = -0.33;
   const frontEdge = -0.17;
-  const stickZ = (rearEdge + frontEdge) / 2;
+  const troughRear = -0.067;
+  const troughFront = 0.012;
+  const troughFloor = 0.185;
+  const stickZ = (troughRear + troughFront) / 2;
 
   function ribbonPiece(start, segments) {
     const path = new THREE.CurvePath();
@@ -226,20 +229,22 @@ function incense() {
     [[-0.47, 0.025], [-0.42, 0.10], [-0.42, 0.23]],
     [[-0.42, 0.59]],
     [[-0.42, 0.642], [-0.382, crest], [rearEdge, crest]],
-  ]));
-
-  // The top of the rear crest is planar so the pinhole goes through the steel.
-  const piercedCrest = flatSheet([
-    [-width / 2, rearEdge], [width / 2, rearEdge],
-    [width / 2, frontEdge], [-width / 2, frontEdge],
-  ], { holes: [[0, stickZ, 0.035]], depth: gauge, bevel: 0 });
-  piercedCrest.rotation.x = Math.PI / 2;
-  add(group, piercedCrest, 0, crest, 0);
-
-  group.add(ribbonPiece([frontEdge, crest], [
+    [[frontEdge, crest]],
     [[-0.124, crest], [-0.10, 0.648], [-0.10, 0.598]],
     [[-0.10, 0.265]],
-    [[-0.10, 0.163], [0.045, 0.163], [0.045, 0.265]],
+    [[-0.10, 0.221], [-0.087, troughFloor], [troughRear, troughFloor]],
+  ]));
+
+  // The stick passes through the floor of the recessed middle fold.
+  const piercedTrough = flatSheet([
+    [-width / 2, troughRear], [width / 2, troughRear],
+    [width / 2, troughFront], [-width / 2, troughFront],
+  ], { holes: [[0, stickZ, 0.026]], depth: gauge, bevel: 0 });
+  piercedTrough.rotation.x = Math.PI / 2;
+  add(group, piercedTrough, 0, troughFloor, 0);
+
+  group.add(ribbonPiece([troughFront, troughFloor], [
+    [[0.032, troughFloor], [0.045, 0.221], [0.045, 0.265]],
     [[0.045, 0.492]],
     [[0.045, 0.539], [0.081, 0.573], [0.126, 0.573]],
     [[0.171, 0.573], [0.204, 0.54], [0.207, 0.49]],
@@ -247,8 +252,8 @@ function incense() {
     [[2.17, 0.025]],
   ]));
 
-  const start = crest - 0.09;
-  const finish = 2.78;
+  const start = troughFloor - 0.035;
+  const finish = start + 2.19;
   const stick = new THREE.Mesh(
     new THREE.CylinderGeometry(0.015, 0.021, finish - start, 12),
     new THREE.MeshStandardMaterial({ color: 0x5b3d2c, roughness: 0.97 }),

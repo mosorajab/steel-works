@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4e9">
+  <meta name="description" content="Steel Works is a design project exploring how simple bends in raw sheet steel can make useful objects for the home.">
+  <meta property="og:title" content="Steel Works — Bent steel for everyday things">
+  <meta property="og:description" content="An early collection of book holders, incense rests and catchall trays in raw sheet steel.">
+  <meta property="og:type" content="website">
+  <title>Steel Works — Bent steel for everyday things</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./site.css">
+  <script src="./site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header frame">
+    <a class="wordmark" href="#top" aria-label="Steel Works home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <span>Steel Works</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#objects">Objects</a>
+      <a href="#the-bend">The bend</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero frame" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <p class="eyebrow"><span class="status-mark" aria-hidden="true"></span> First collection in development</p>
+        <h1 id="hero-title">Good things<br>take a bend<span>.</span></h1>
+        <p class="hero-copy">Simple bends in raw sheet steel make useful little things for your home.</p>
+        <a class="primary-button" href="#objects">Explore the objects</a>
+      </div>
+      <figure class="hero-photo">
+        <img src="./assets/hero.jpg" width="1600" height="1066" alt="A curved raw steel book holder and three cream books on a walnut table" fetchpriority="high">
+        <figcaption>Book holder concept</figcaption>
+      </figure>
+    </section>
+
+    <div class="material-strip">
+      <div class="frame material-inner">
+        <span>Raw steel</span><span class="spark" aria-hidden="true">✳</span>
+        <span>Simple bends</span><span class="spark" aria-hidden="true">✳</span>
+        <span>Everyday objects</span>
+      </div>
+    </div>
+
+    <section class="objects frame" id="objects" aria-labelledby="objects-title">
+      <div class="section-heading">
+        <h2 id="objects-title">Objects for home.</h2>
+        <p>A first look at three designs in raw steel.</p>
+      </div>
+      <div class="object-grid">
+        <article class="object-card">
+          <img class="object-image" src="./assets/book-holder.jpg" width="880" height="880" loading="lazy" alt="Curved brushed-steel book holder supporting three books against a peach backdrop">
+          <div class="object-caption">
+            <div>
+              <h3>The Book Holder</h3>
+              <p>For the current reads.</p>
+            </div>
+            <button class="object-button" type="button" aria-label="About the Book Holder" aria-haspopup="dialog" hidden><span aria-hidden="true">+</span></button>
+          </div>
+          <template>A broad curve props up the books you keep coming back to. The base and lip are formed from the same sheet, giving the books a place to sit.</template>
+        </article>
+        <article class="object-card">
+          <img class="object-image" src="./assets/incense-holder.jpg" width="880" height="880" loading="lazy" alt="A narrow raw steel incense holder with a lit incense stick against a sage backdrop">
+          <div class="object-caption">
+            <div>
+              <h3>The Incense Holder</h3>
+              <p>For a quieter corner.</p>
+            </div>
+            <button class="object-button" type="button" aria-label="About the Incense Holder" aria-haspopup="dialog" hidden><span aria-hidden="true">+</span></button>
+          </div>
+          <template>One upturned end holds the incense stick. The long, shallow surface below gives the ash somewhere to land.</template>
+        </article>
+        <article class="object-card">
+          <img class="object-image" src="./assets/catchall-tray.jpg" width="880" height="880" loading="lazy" alt="Brushed-steel catchall tray holding a pair of keys against a warm ochre backdrop">
+          <div class="object-caption">
+            <div>
+              <h3>The Catchall Tray</h3>
+              <p>For keys and pocket things.</p>
+            </div>
+            <button class="object-button" type="button" aria-label="About the Catchall Tray" aria-haspopup="dialog" hidden><span aria-hidden="true">+</span></button>
+          </div>
+          <template>Two turned-up ends make a home for keys, loose change and the small things you empty out of your pockets when you walk in.</template>
+        </article>
+      </div>
+    </section>
+
+    <section class="bend-section" id="the-bend" aria-labelledby="bend-title">
+      <div class="bend-frame frame">
+        <div class="bend-copy">
+          <p class="eyebrow">The bend</p>
+          <h2 id="bend-title">It starts flat.</h2>
+          <p>A fold can hold a book, catch a little ash, or keep your keys from wandering. The steel stays bare, so you can see the grain on the surface and the line of each bend.</p>
+        </div>
+        <div class="fold-demo">
+          <div class="fold-stage" aria-hidden="true">
+            <div class="sheet">
+              <div class="sheet-base"></div>
+              <div class="sheet-flap"></div>
+            </div>
+          </div>
+          <div class="fold-control" hidden>
+            <label for="fold-angle">Try a bend</label>
+            <input id="fold-angle" type="range" min="0" max="90" value="52" aria-valuetext="52 degrees">
+            <output id="fold-value" for="fold-angle" aria-hidden="true">52°</output>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer frame">
+    <a class="wordmark" href="#top" aria-label="Steel Works home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <span>Steel Works</span>
+    </a>
+    <p>Folded steel for everyday things.</p>
+    <a class="top-link" href="#top">Back to top</a>
+  </footer>
+
+  <dialog class="object-dialog" aria-labelledby="object-title">
+    <article class="dialog-content">
+      <img id="object-photo" width="880" height="880" alt="">
+      <div class="dialog-copy">
+        <p class="eyebrow">In development</p>
+        <h2 id="object-title"></h2>
+        <p id="object-description"></p>
+      </div>
+      <form method="dialog">
+        <button class="close-button" type="submit" aria-label="Close details" autofocus>×</button>
+      </form>
+    </article>
+  </dialog>
+</body>
+</html>

@@ -1,13 +1,14 @@
 import * as THREE from './vendor/three.module.min.js';
-import { products } from './models.js';
+import { products } from './models.js?v=8169a51c486d';
 
 function studioLight(renderer) {
   const room = new THREE.Scene();
-  room.background = new THREE.Color(0x626263);
+  room.background = new THREE.Color(0x6c6f72);
   const panels = [
-    { color: [5.0, 4.9, 4.7], position: [-4, 5, 4], size: [6, 5] },
-    { color: [1.8, 2.0, 2.1], position: [4, 1, 3], size: [3, 6] },
-    { color: [2.2, 2.1, 1.9], position: [1, 5, -5], size: [5, 2] },
+    { color: [3.9, 4.0, 4.1], position: [-4.5, 5.5, 3], size: [6.5, 4.5] },
+    { color: [1.35, 1.43, 1.53], position: [4, 0.8, 4.5], size: [3, 6] },
+    { color: [2.1, 2.15, 2.18], position: [1.5, 4.2, -5], size: [6, 2.2] },
+    { color: [0.76, 0.75, 0.72], position: [-1, -4, 1], size: [9, 9] },
   ];
   for (const panel of panels) {
     const source = new THREE.Mesh(new THREE.PlaneGeometry(...panel.size), new THREE.MeshBasicMaterial({
@@ -74,7 +75,8 @@ export function createViewer(canvas, { preserveDrawingBuffer = true, onContextLo
   pivot.add(shadow);
   scene.add(pivot);
 
-  const camera = new THREE.OrthographicCamera(-3, 3, 2, -2, 0.1, 36);
+  const distance = 9;
+  const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 36);
   const models = new Map();
   const focus = new THREE.Vector3();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -93,15 +95,12 @@ export function createViewer(canvas, { preserveDrawingBuffer = true, onContextLo
   function draw() {
     const aspect = width / height;
     const viewHeight = Math.max(current.width / aspect, 3.5);
-    const halfHeight = viewHeight / 2;
-    camera.left = -halfHeight * aspect;
-    camera.right = halfHeight * aspect;
-    camera.top = halfHeight;
-    camera.bottom = -halfHeight;
+    camera.aspect = aspect;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(viewHeight / (2 * distance)));
     camera.updateProjectionMatrix();
 
     pivot.rotation.y = yaw;
-    camera.position.set(0, focus.y + Math.sin(pitch) * 10, Math.cos(pitch) * 10);
+    camera.position.set(0, focus.y + Math.sin(pitch) * distance, Math.cos(pitch) * distance);
     camera.lookAt(focus);
     renderer.render(scene, camera);
   }
@@ -152,7 +151,7 @@ export function createViewer(canvas, { preserveDrawingBuffer = true, onContextLo
       const entry = models.get(name);
       active = entry.model;
       pivot.add(active);
-      focus.set(0, entry.height * 0.48, 0);
+      focus.set(0, entry.height * (current.focusHeight ?? 0.48), 0);
       shadow.scale.set(...current.shadow, 1);
       shadow.visible = name !== 'planner';
       targetYaw = current.yaw;

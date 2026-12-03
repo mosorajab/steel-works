@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f1">
-  <meta name="description" content="Walk through four installations of matte raw sheet steel by Steel Works, from a catchall tray to a wall planner.">
+  <meta name="theme-color" content="#f1f3f3">
+  <meta name="description" content="A walk-through gallery of four everyday objects in smooth, bare sheet steel.">
   <meta property="og:title" content="A study in steel — Steel Works">
-  <meta property="og:description" content="Four everyday objects presented in a walk-through design gallery.">
+  <meta property="og:description" content="Four objects in satin steel, shown in an interactive gallery.">
   <meta property="og:type" content="website">
   <title>A study in steel — Steel Works</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./site.css?v=25563e66f7d2">
-  <script type="module" src="./site.js?v=d8d6608e2042"></script>
+  <link rel="stylesheet" href="./site.css?v=98de8d6a723f">
+  <script type="module" src="./site.js?v=6bfdcad2638a"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -26,21 +26,18 @@
 
   <main id="main">
     <section class="gallery-welcome" aria-labelledby="welcome-title">
-      <div class="shell welcome-grid">
-        <div class="welcome-copy">
-          <p class="eyebrow">An exhibition in four objects</p>
-          <h1 id="welcome-title">A study<br>
-            in <em>steel.</em></h1>
-          <p class="welcome-description">Four everyday objects, each in its own room. Walk through the collection and see what a simple sheet of raw steel can become.</p>
-          <a class="primary-link" href="#tray">Enter the gallery</a>
-        </div>
+      <div class="welcome-grid">
         <figure class="welcome-view">
           <picture>
-            <source media="(max-width: 42rem)" srcset="./assets/gallery-entry-small.webp">
-            <img class="welcome-image" src="./assets/gallery-entry.webp" width="1536" height="1024" alt="A quiet plaster doorway frames a softly lit gallery with a steel tray on a concrete pedestal." fetchpriority="high">
+            <source media="(max-width: 42rem)" srcset="./assets/silver-gallery-small.webp">
+            <img class="welcome-image" src="./assets/silver-gallery.webp" width="1536" height="1024" alt="A softly lit gallery with an open book on a folded silver steel stand." fetchpriority="high">
           </picture>
-          <figcaption>Exhibition entrance</figcaption>
         </figure>
+        <div class="welcome-copy">
+          <p class="eyebrow">An exhibition in four objects</p>
+          <h1 id="welcome-title">A study in <em>steel.</em></h1>
+          <a class="primary-link" href="#tray">Enter the gallery</a>
+        </div>
       </div>
     </section>
 
@@ -50,159 +47,141 @@
         <div class="guide-links">
           <a href="#tray" aria-label="Room 1, Catchall Tray"><span class="guide-number">01</span><span class="guide-name">Catchall Tray</span></a>
           <a href="#incense" aria-label="Room 2, Incense Holder"><span class="guide-number">02</span><span class="guide-name">Incense Holder</span></a>
-          <a href="#magazine" aria-label="Room 3, Magazine Holder"><span class="guide-number">03</span><span class="guide-name">Magazine Holder</span></a>
+          <a href="#magazine" aria-label="Room 3, Magazine Stand"><span class="guide-number">03</span><span class="guide-name">Magazine Stand</span></a>
           <a href="#planner" aria-label="Room 4, Wall Planner"><span class="guide-number">04</span><span class="guide-name">Wall Planner</span></a>
         </div>
       </div>
     </nav>
 
-    <section class="room" id="tray" data-exhibit="tray" data-model-state="still" aria-labelledby="tray-title">
-      <div class="shell room-inner">
-        <header class="room-heading">
-          <p class="eyebrow">Room 01 / 04</p>
-          <h2 id="tray-title">Catchall Tray</h2>
-        </header>
+    <section class="room" id="tray" data-exhibit="tray" aria-labelledby="tray-title">
+      <div class="room-inner">
         <div class="room-stage">
           <div class="room-architecture" aria-hidden="true"><span class="room-plinth"></span></div>
+          <header class="room-heading">
+            <p class="eyebrow">Room 01 / 04</p>
+            <h2 id="tray-title">Catchall Tray</h2>
+          </header>
           <div class="room-art">
-            <img class="room-poster" src="./assets/tray-model.webp" width="1000" height="716" loading="lazy" alt="Matte gray sheet-steel catchall tray with four upturned edges and open diagonal corner seams.">
-            <div class="room-model" aria-hidden="true"></div>
-          </div>
-          <div class="room-stage-tools">
-            <p class="model-status" role="status"></p>
-            <button class="enable-model" type="button" hidden>View in 3D</button>
-            <div class="model-controls" role="group" aria-label="Catchall Tray 3D controls" hidden>
-              <button class="rotate-left" type="button" aria-label="Rotate left" title="Rotate left">↶</button>
-              <button class="rotate-right" type="button" aria-label="Rotate right" title="Rotate right">↷</button>
-              <button class="reset-view" type="button">Reset</button>
-              <button class="close-model" type="button">Close 3D</button>
-            </div>
+            <a class="room-open" href="#details-tray" aria-label="View details for the Catchall Tray">
+              <img class="room-poster" src="./assets/tray-satin.webp" width="1000" height="716" loading="lazy" alt="Thin silver sheet-metal tray with a rectangular base, flared edges, and open diagonal corner cuts.">
+              <span class="room-action" aria-hidden="true">View details</span>
+            </a>
           </div>
         </div>
         <div class="room-caption">
-          <div class="room-copy">
+          <div class="room-copy" id="details-tray">
             <p>A place to set things down.</p>
-            <p>A flat rectangle becomes a shallow tray. Its four edges turn upward, meeting at open seams made by 45° corner cuts.</p>
+            <p>A thin rectangular blank turns up at each edge into a shallow tray. Its flared sides meet at open, 45° corner cuts. Set it by the door for keys and the small things you empty from your pockets.</p>
           </div>
-          <a class="next-room" href="#incense">Next room · Incense Holder</a>
         </div>
       </div>
     </section>
 
-    <section class="room" id="incense" data-exhibit="incense" data-model-state="still" aria-labelledby="incense-title">
-      <div class="shell room-inner">
-        <header class="room-heading">
-          <p class="eyebrow">Room 02 / 04</p>
-          <h2 id="incense-title">Incense Holder</h2>
-        </header>
+    <section class="room" id="incense" data-exhibit="incense" aria-labelledby="incense-title">
+      <div class="room-inner">
         <div class="room-stage">
           <div class="room-architecture" aria-hidden="true"><span class="room-plinth"></span></div>
+          <header class="room-heading">
+            <p class="eyebrow">Room 02 / 04</p>
+            <h2 id="incense-title">Incense Holder</h2>
+          </header>
           <div class="room-art">
-            <img class="room-poster" src="./assets/incense-model.webp" width="1000" height="716" loading="lazy" alt="Wavy matte steel sheet with a loop at one end and an incense stick held in a hole at the other.">
-            <div class="room-model" aria-hidden="true"></div>
-          </div>
-          <div class="room-stage-tools">
-            <p class="model-status" role="status"></p>
-            <button class="enable-model" type="button" hidden>View in 3D</button>
-            <div class="model-controls" role="group" aria-label="Incense Holder 3D controls" hidden>
-              <button class="rotate-left" type="button" aria-label="Rotate left" title="Rotate left">↶</button>
-              <button class="rotate-right" type="button" aria-label="Rotate right" title="Rotate right">↷</button>
-              <button class="reset-view" type="button">Reset</button>
-              <button class="close-model" type="button">Close 3D</button>
-            </div>
+            <a class="room-open" href="#details-incense" aria-label="View details for the Incense Holder">
+              <img class="room-poster" src="./assets/incense-satin.webp" width="1000" height="716" loading="lazy" alt="A smooth silver sheet with a flat ash-catching apron, two tight rounded folds, and an upright incense stick.">
+              <span class="room-action" aria-hidden="true">View details</span>
+            </a>
           </div>
         </div>
         <div class="room-caption">
-          <div class="room-copy">
-            <p>A line that keeps moving.</p>
-            <p>One strip loops back on itself before rising into deep waves. A small hole holds the incense stick above the sheet, where the ash can settle.</p>
+          <div class="room-copy" id="details-incense">
+            <p>A quiet fold for a slow burn.</p>
+            <p>Two close folds rise from an otherwise flat sheet. A pinhole holds the incense upright over the broad metal apron, which catches the ash.</p>
           </div>
-          <a class="next-room" href="#magazine">Next room · Magazine Holder</a>
         </div>
       </div>
     </section>
 
-    <section class="room" id="magazine" data-exhibit="magazine" data-model-state="still" aria-labelledby="magazine-title">
-      <div class="shell room-inner">
-        <header class="room-heading">
-          <p class="eyebrow">Room 03 / 04</p>
-          <h2 id="magazine-title">Magazine Holder</h2>
-        </header>
+    <section class="room" id="magazine" data-exhibit="magazine" aria-labelledby="magazine-title">
+      <div class="room-inner">
         <div class="room-stage">
           <div class="room-architecture" aria-hidden="true"><span class="room-plinth"></span></div>
+          <header class="room-heading">
+            <p class="eyebrow">Room 03 / 04</p>
+            <h2 id="magazine-title">Magazine Stand</h2>
+          </header>
           <div class="room-art">
-            <img class="room-poster" src="./assets/magazine-model.webp" width="1000" height="716" loading="lazy" alt="Wide matte steel magazine holder with a V-shaped opening and two upright magazines.">
-            <div class="room-model" aria-hidden="true"></div>
-          </div>
-          <div class="room-stage-tools">
-            <p class="model-status" role="status"></p>
-            <button class="enable-model" type="button" hidden>View in 3D</button>
-            <div class="model-controls" role="group" aria-label="Magazine Holder 3D controls" hidden>
-              <button class="rotate-left" type="button" aria-label="Rotate left" title="Rotate left">↶</button>
-              <button class="rotate-right" type="button" aria-label="Rotate right" title="Rotate right">↷</button>
-              <button class="reset-view" type="button">Reset</button>
-              <button class="close-model" type="button">Close 3D</button>
-            </div>
+            <a class="room-open" href="#details-magazine" aria-label="View details for the Magazine Stand">
+              <img class="room-poster" src="./assets/magazine-satin.webp" width="1000" height="716" loading="lazy" alt="An open magazine rests across two inward-sloping supports on a single folded silver steel frame.">
+              <span class="room-action" aria-hidden="true">View details</span>
+            </a>
           </div>
         </div>
         <div class="room-caption">
-          <div class="room-copy">
-            <p>An inverted roofline.</p>
-            <p>Two sides dip into a deep V. The wide rectangular body holds magazines upright and the opening leaves part of each cover in view.</p>
+          <div class="room-copy" id="details-magazine">
+            <p>A stand for an open book.</p>
+            <p>One continuous sheet forms an open frame, then bends inward at the shoulders. The two sloping ends cradle an open book or magazine so you can leave a favourite spread on display.</p>
           </div>
-          <a class="next-room" href="#planner">Next room · Wall Planner</a>
         </div>
       </div>
     </section>
 
-    <section class="room" id="planner" data-exhibit="planner" data-model-state="still" aria-labelledby="planner-title">
-      <div class="shell room-inner">
-        <header class="room-heading">
-          <p class="eyebrow">Room 04 / 04</p>
-          <h2 id="planner-title">Wall Planner</h2>
-        </header>
+    <section class="room" id="planner" data-exhibit="planner" aria-labelledby="planner-title">
+      <div class="room-inner">
         <div class="room-stage">
           <div class="room-architecture" aria-hidden="true"><span class="room-plinth"></span></div>
+          <header class="room-heading">
+            <p class="eyebrow">Room 04 / 04</p>
+            <h2 id="planner-title">Wall Planner</h2>
+          </header>
           <div class="room-art">
-            <img class="room-poster" src="./assets/planner-model.webp" width="1000" height="716" loading="lazy" alt="Rectangular matte steel wall planner with three paper notes held by round magnets.">
-            <div class="room-model" aria-hidden="true"></div>
-          </div>
-          <div class="room-stage-tools">
-            <p class="model-status" role="status"></p>
-            <button class="enable-model" type="button" hidden>View in 3D</button>
-            <div class="model-controls" role="group" aria-label="Wall Planner 3D controls" hidden>
-              <button class="rotate-left" type="button" aria-label="Rotate left" title="Rotate left">↶</button>
-              <button class="rotate-right" type="button" aria-label="Rotate right" title="Rotate right">↷</button>
-              <button class="reset-view" type="button">Reset</button>
-              <button class="close-model" type="button">Close 3D</button>
-            </div>
+            <a class="room-open" href="#details-planner" aria-label="View details for the Wall Planner">
+              <img class="room-poster" src="./assets/planner-satin.webp" width="1000" height="716" loading="lazy" alt="Rectangular silver steel wall planner with three paper notes held by round magnets.">
+              <span class="room-action" aria-hidden="true">View details</span>
+            </a>
           </div>
         </div>
         <div class="room-caption">
-          <div class="room-copy">
+          <div class="room-copy" id="details-planner">
             <p>Space for the week.</p>
-            <p>A flat sheet of matte steel hangs on the wall. Magnetic notes can move as the week changes, leaving the rest of the surface bare.</p>
+            <p>A flat satin-steel panel gives magnetic notes a place on the wall. Move the notes around as the week changes.</p>
           </div>
-          <a class="next-room" href="#exit">Continue to the exit</a>
         </div>
       </div>
     </section>
 
-    <section class="gallery-exit" id="exit" aria-labelledby="exit-title">
-      <div class="shell exit-inner" id="the-bend">
-        <p class="eyebrow">End of the exhibition</p>
-        <h2 id="exit-title">It starts with a sheet.</h2>
-        <p>Cut, folded and left bare. Steel Works is a first collection of objects for the places we live.</p>
-        <a class="exit-link" href="#tray">Walk through again</a>
-      </div>
-    </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="shell footer-inner">
+  <footer class="site-footer" id="exit">
+    <div class="shell footer-inner" id="the-bend">
       <p class="footer-credit">By Jahaan &amp; MS</p>
       <a class="top-link" href="#top">Back to entrance</a>
     </div>
   </footer>
+
+  <dialog class="exhibit-dialog" data-model-state="still" aria-labelledby="detail-title" aria-describedby="detail-description">
+    <button class="close-detail" type="button" aria-label="Close details" autofocus>×</button>
+    <div class="detail-layout">
+      <div class="detail-visual">
+        <img class="detail-poster" alt="" width="1000" height="716">
+        <div class="detail-model" aria-hidden="true"></div>
+      </div>
+      <div class="detail-copy">
+        <p class="eyebrow detail-kicker"></p>
+        <h2 id="detail-title"></h2>
+        <p class="detail-intro"></p>
+        <p class="detail-description" id="detail-description"></p>
+        <div class="detail-tools">
+          <button class="enable-model" type="button">View in 3D</button>
+          <div class="model-controls" role="group" aria-label="3D controls" hidden>
+            <button class="rotate-left" type="button" aria-label="Rotate left" title="Rotate left">↶</button>
+            <button class="rotate-right" type="button" aria-label="Rotate right" title="Rotate right">↷</button>
+            <button class="reset-view" type="button">Reset angle</button>
+            <button class="close-model" type="button">Return to still</button>
+          </div>
+          <p class="model-status" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

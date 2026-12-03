@@ -99,7 +99,14 @@ async function loadViewer() {
     else window.addEventListener('resize', sizeViewer);
 
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => viewer.setVisible(entry.isIntersecting)).observe(visual);
+      new IntersectionObserver(([entry]) => {
+        const inView = entry.intersectionRatio >= 0.12;
+        viewer.setVisible(inView);
+        if (inView) viewer.drawFrame();
+        stage.toggleAttribute('data-canvas-in-view', inView);
+      }, { threshold: 0.12 }).observe(visual);
+    } else {
+      stage.setAttribute('data-canvas-in-view', '');
     }
   } catch (error) {
     console.warn('The interactive model is unavailable.', error);
@@ -143,24 +150,69 @@ controls.querySelector('.reset-view').addEventListener('click', () => viewer?.re
 const angle = document.querySelector('#fold-angle');
 const foldValue = document.querySelector('#fold-value');
 const foldStage = document.querySelector('.fold-stage');
+let manualFold = false;
+
+function setFold(degrees) {
+  angle.value = degrees;
+  foldStage.style.setProperty('--fold-angle', `${degrees}deg`);
+  foldValue.value = `${degrees}°`;
+  angle.setAttribute('aria-valuetext', `${degrees} degrees`);
+}
 
 angle.closest('.fold-control').hidden = false;
 angle.addEventListener('input', () => {
-  foldStage.style.setProperty('--fold-angle', `${angle.value}deg`);
-  foldValue.value = `${angle.value}°`;
-  angle.setAttribute('aria-valuetext', `${angle.value} degrees`);
+  manualFold = true;
+  setFold(angle.valueAsNumber);
 });
 
-if (!reducedMotion.matches && 'IntersectionObserver' in window) {
-  const reveal = new IntersectionObserver((entries, observer) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.animate([
-        { transform: 'translateY(14px)', opacity: 0.65 },
-        { transform: 'translateY(0)', opacity: 1 },
-      ], { duration: 550, easing: 'cubic-bezier(.22,.8,.24,1)' });
-      observer.unobserve(entry.target);
-    }
-  }, { threshold: 0.18 });
-  document.querySelectorAll('.section-heading, .bend-copy').forEach((item) => reveal.observe(item));
+const hero = document.querySelector('.hero');
+const heading = document.querySelector('.section-heading');
+const collection = document.querySelector('.objects');
+const gallery = document.querySelector('.collection-body');
+const bend = document.querySelector('.bend-frame');
+const foldDemo = document.querySelector('.fold-demo');
+let motionFrame = 0;
+
+function clampProgress(value) {
+  return Math.max(0, Math.min(1, value));
 }
+
+function enterProgress(top, start, end) {
+  const progress = clampProgress((start - top) / (start - end));
+  return progress * progress * (3 - 2 * progress);
+}
+
+function renderScroll() {
+  motionFrame = 0;
+  if (reducedMotion.matches) return;
+
+  const viewport = window.innerHeight;
+  const heroTop = hero.getBoundingClientRect().top;
+  const headingTop = heading.getBoundingClientRect().top / viewport;
+  const galleryTop = gallery.getBoundingClientRect().top / viewport;
+  const bendTop = bend.getBoundingClientRect().top / viewport;
+  const foldTop = foldDemo.getBoundingClientRect().top / viewport;
+
+  const photoDrift = clampProgress(-heroTop / (viewport * .7)) * 1.4;
+  hero.style.setProperty('--photo-drift', `${photoDrift.toFixed(3)}%`);
+  collection.style.setProperty('--chapter-enter', enterProgress(headingTop, .97, .68).toFixed(3));
+  collection.style.setProperty('--gallery-enter', enterProgress(galleryTop, .96, .47).toFixed(3));
+  bend.style.setProperty('--bend-enter', enterProgress(bendTop, .95, .62).toFixed(3));
+
+  if (!manualFold) {
+    const angleAtScroll = Math.round(72 * enterProgress(foldTop, .95, .48));
+    if (angle.valueAsNumber !== angleAtScroll) setFold(angleAtScroll);
+  }
+}
+
+function queueScroll() {
+  if (!motionFrame && !reducedMotion.matches) motionFrame = requestAnimationFrame(renderScroll);
+}
+
+window.addEventListener('scroll', queueScroll, { passive: true });
+window.addEventListener('resize', queueScroll);
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches && !manualFold) setFold(Number(angle.defaultValue));
+  else queueScroll();
+});
+queueScroll();

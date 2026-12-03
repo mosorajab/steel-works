@@ -407,10 +407,10 @@ button { color: inherit; }
 .fold-control output { text-align: right; font-variant-numeric: tabular-nums; }
 
 .site-footer {
-  justify-content: flex-end;
   min-height: 4.1rem;
   padding-block: .95rem;
 }
+.footer-credit { color: var(--muted); font-size: .95rem; }
 .top-link { font-size: .95rem; font-weight: 500; }
 
 .section-heading > * {

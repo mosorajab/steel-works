@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f4e9">
-  <meta name="description" content="Steel Works is a design project exploring how simple bends in raw sheet steel can make useful objects for the home.">
-  <meta property="og:title" content="Steel Works — Bent steel for everyday things">
-  <meta property="og:description" content="An early collection of book holders, incense rests and catchall trays in raw sheet steel.">
+  <meta name="description" content="Steel Works. Explore four objects made from raw, matte sheet steel, from a folded catchall tray to a wall planner.">
+  <meta property="og:title" content="Steel Works — Good things take a bend.">
+  <meta property="og:description" content="Four raw sheet-steel concepts for the home, with interactive 3D models.">
   <meta property="og:type" content="website">
-  <title>Steel Works — Bent steel for everyday things</title>
+  <title>Steel Works — Good things take a bend.</title>
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./site.css">
-  <script src="./site.js" defer></script>
+  <script type="module" src="./site.js"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,81 +33,94 @@
       <div class="hero-content">
         <p class="eyebrow"><span class="status-mark" aria-hidden="true"></span> First collection in development</p>
         <h1 id="hero-title">Good things<br>take a bend<span>.</span></h1>
-        <p class="hero-copy">Simple bends in raw sheet steel make useful little things for your home.</p>
-        <a class="primary-button" href="#objects">Explore the objects</a>
+        <p class="hero-copy">Useful little things for your home, cut and folded from raw sheet steel.</p>
+        <a class="primary-button" href="#objects">Explore the collection</a>
       </div>
       <figure class="hero-photo">
-        <img src="./assets/hero.jpg" width="1600" height="1066" alt="A curved raw steel book holder and three cream books on a walnut table" fetchpriority="high">
-        <figcaption>Book holder concept</figcaption>
+        <picture>
+          <source media="(max-width: 42rem)" srcset="./assets/tray-hero-small.webp">
+          <img src="./assets/tray-hero.webp" width="1536" height="1024" alt="Matte raw steel catchall tray with short upturned edges and brass keys in afternoon light" fetchpriority="high">
+        </picture>
+        <figcaption>Catchall tray concept</figcaption>
       </figure>
     </section>
-
-    <nav class="material-strip" aria-label="Collection">
-      <div class="frame material-inner">
-        <a href="#book-holder">Book holder</a><span class="spark" aria-hidden="true">✳</span>
-        <a href="#incense-holder">Incense holder</a><span class="spark" aria-hidden="true">✳</span>
-        <a href="#catchall-tray">Catchall tray</a>
-      </div>
-    </nav>
-
-    <section class="objects frame" id="objects" aria-labelledby="objects-title">
-      <div class="section-heading">
-        <h2 id="objects-title">Objects for home.</h2>
-        <p>Three concepts in raw sheet steel.</p>
-      </div>
-      <div class="object-grid">
-        <article class="object-card" id="book-holder">
-          <img class="object-image" src="./assets/book-holder.jpg" width="880" height="880" loading="lazy" alt="Curved brushed-steel book holder supporting three books against a peach backdrop">
-          <div class="object-caption">
-            <div>
-              <h3>The Book Holder</h3>
-              <p>For the current reads.</p>
+    <section class="objects" id="objects" aria-labelledby="objects-title">
+      <div class="frame">
+        <header class="section-heading">
+          <h2 id="objects-title">The collection.</h2>
+          <p>Four concepts you can turn and explore.</p>
+        </header>
+        <nav class="object-switcher" aria-label="Collection objects">
+          <a id="select-tray" class="object-tab" data-object="tray" href="#tray">
+            <span class="form-icon form-tray" aria-hidden="true"></span><span>Catchall Tray</span>
+          </a>
+          <a id="select-incense" class="object-tab" data-object="incense" href="#incense">
+            <span class="form-icon form-incense" aria-hidden="true"></span><span>Incense Holder</span>
+          </a>
+          <a id="select-magazine" class="object-tab" data-object="magazine" href="#magazine">
+            <span class="form-icon form-magazine" aria-hidden="true"></span><span>Magazine Holder</span>
+          </a>
+          <a id="select-planner" class="object-tab" data-object="planner" href="#planner">
+            <span class="form-icon form-planner" aria-hidden="true"></span><span>Wall Planner</span>
+          </a>
+        </nav>
+        <div class="collection-body">
+          <div class="model-stage" data-model="tray" data-state="still" hidden>
+            <div class="model-visual">
+              <img class="model-poster" src="./assets/tray-model.webp" width="1000" height="716" alt="">
+              <canvas class="model-canvas" aria-hidden="true"></canvas>
             </div>
-            <button class="object-button" type="button" aria-label="About the Book Holder" aria-haspopup="dialog" hidden><span aria-hidden="true">+</span></button>
-          </div>
-          <template>A broad curve props up the books you keep coming back to. The base and lip are formed from the same sheet, giving the books a place to sit.</template>
-        </article>
-        <article class="object-card" id="incense-holder">
-          <img class="object-image" src="./assets/incense-holder.jpg" width="880" height="880" loading="lazy" alt="A narrow raw steel incense holder with a lit incense stick against a sage backdrop">
-          <div class="object-caption">
-            <div>
-              <h3>The Incense Holder</h3>
-              <p>For a quieter corner.</p>
+            <div class="model-tools">
+              <p class="view-status" id="viewer-status">Concept render</p>
+              <div class="view-controls" aria-label="Rotate the 3D model" hidden>
+                <button type="button" class="rotate-left" aria-label="Rotate left" title="Rotate left">↶</button>
+                <button type="button" class="rotate-right" aria-label="Rotate right" title="Rotate right">↷</button>
+                <button type="button" class="reset-view" aria-label="Reset view">Reset</button>
+              </div>
             </div>
-            <button class="object-button" type="button" aria-label="About the Incense Holder" aria-haspopup="dialog" hidden><span aria-hidden="true">+</span></button>
           </div>
-          <template>One upturned end holds the incense stick. The long, shallow surface below gives the ash somewhere to land.</template>
-        </article>
-        <article class="object-card" id="catchall-tray">
-          <img class="object-image" src="./assets/catchall-tray.jpg" width="880" height="880" loading="lazy" alt="Brushed-steel catchall tray holding a pair of keys against a warm ochre backdrop">
-          <div class="object-caption">
-            <div>
-              <h3>The Catchall Tray</h3>
-              <p>For keys and pocket things.</p>
-            </div>
-            <button class="object-button" type="button" aria-label="About the Catchall Tray" aria-haspopup="dialog" hidden><span aria-hidden="true">+</span></button>
+          <div class="product-panels">
+          <article class="product-info" id="tray" data-object-panel="tray">
+            <img class="static-model" src="./assets/tray-model.webp" width="1000" height="716" loading="lazy" alt="Rectangular raw steel tray with four single upturned flanges and clipped corner seams.">
+            <p class="eyebrow">A place for pocket things.</p>
+            <h3>Catchall Tray</h3>
+            <p class="product-copy">A shallow rectangular tray with four upturned edges. Diagonal 45° cuts at the corners let the sides fold up, leaving small open seams and thin exposed edges.</p>
+          </article>
+          <article class="product-info" id="incense" data-object-panel="incense">
+            <img class="static-model" src="./assets/incense-model.webp" width="1000" height="716" loading="lazy" alt="A wavy looped steel sheet with an incense stick resting in a hole near its end.">
+            <p class="eyebrow">A slower kind of ritual.</p>
+            <h3>Incense Holder</h3>
+            <p class="product-copy">One strip of steel loops back at one end and rises into deep waves through the middle. A small hole holds the incense stick above the broad part of the sheet, where the ash can fall.</p>
+          </article>
+          <article class="product-info" id="magazine" data-object-panel="magazine">
+            <img class="static-model" src="./assets/magazine-model.webp" width="1000" height="716" loading="lazy" alt="Low rectangular steel magazine holder with a deep downward V and two magazines inside.">
+            <p class="eyebrow">Room for the good reads.</p>
+            <h3>Magazine Holder</h3>
+            <p class="product-copy">A wide rectangular body with its roofline turned inward. The open slot holds magazines upright, while the V-shaped cut-in leaves part of each cover visible.</p>
+          </article>
+          <article class="product-info" id="planner" data-object-panel="planner">
+            <img class="static-model" src="./assets/planner-model.webp" width="1000" height="716" loading="lazy" alt="Flat matte steel wall panel shown with three paper notes and small round magnets.">
+            <p class="eyebrow">A week in plain sight.</p>
+            <h3>Wall Planner</h3>
+            <p class="product-copy">A flat panel of matte raw steel for the wall. Move magnetic notes around the board as plans change, and leave the rest of the steel bare.</p>
+          </article>
           </div>
-          <template>Two turned-up ends make a home for keys, loose change and the small things you empty out of your pockets when you walk in.</template>
-        </article>
+        </div>
       </div>
     </section>
-
     <section class="bend-section" id="the-bend" aria-labelledby="bend-title">
       <div class="bend-frame frame">
         <div class="bend-copy">
           <p class="eyebrow">The bend</p>
           <h2 id="bend-title">It starts flat.</h2>
-          <p>A fold can hold a book, catch a little ash, or keep your keys from wandering. The steel stays bare, so you can see the grain on the surface and the line of each bend.</p>
+          <p>Cut the sheet, make the bend, leave the surface bare. Raw steel has a quiet matte finish that lets the shape and its edges do the talking.</p>
         </div>
         <div class="fold-demo">
           <div class="fold-stage" aria-hidden="true">
-            <div class="sheet">
-              <div class="sheet-base"></div>
-              <div class="sheet-flap"></div>
-            </div>
+            <div class="sheet"><div class="sheet-base"></div><div class="sheet-flap"></div></div>
           </div>
           <div class="fold-control" hidden>
-            <label for="fold-angle">Try a bend</label>
+            <label for="fold-angle">Try a fold</label>
             <input id="fold-angle" type="range" min="0" max="90" value="52" aria-valuetext="52 degrees">
             <output id="fold-value" for="fold-angle" aria-hidden="true">52°</output>
           </div>
@@ -115,7 +128,6 @@
       </div>
     </section>
   </main>
-
   <footer class="site-footer frame">
     <a class="wordmark" href="#top" aria-label="Steel Works home">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
@@ -123,19 +135,5 @@
     </a>
     <a class="top-link" href="#top">Back to top</a>
   </footer>
-
-  <dialog class="object-dialog" aria-labelledby="object-title">
-    <article class="dialog-content">
-      <img id="object-photo" width="880" height="880" alt="">
-      <div class="dialog-copy">
-        <p class="eyebrow">In development</p>
-        <h2 id="object-title"></h2>
-        <p id="object-description"></p>
-      </div>
-      <form method="dialog">
-        <button class="close-button" type="submit" aria-label="Close details" autofocus>×</button>
-      </form>
-    </article>
-  </dialog>
 </body>
 </html>

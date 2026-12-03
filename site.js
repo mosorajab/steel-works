@@ -1,218 +1,178 @@
-const stage = document.querySelector('.model-stage');
-const canvas = stage.querySelector('.model-canvas');
-const poster = stage.querySelector('.model-poster');
-const controls = stage.querySelector('.view-controls');
-const status = stage.querySelector('.view-status');
-const switcher = document.querySelector('.object-switcher');
-const tabs = [...switcher.querySelectorAll('.object-tab')];
-const infos = new Map([...document.querySelectorAll('[data-object-panel]')].map((panel) => [panel.id, panel]));
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const touchInput = window.matchMedia('(pointer: coarse)');
+const guideLinks = [...document.querySelectorAll('.guide-links a')];
+const rooms = [...document.querySelectorAll('.room[data-exhibit]')].map((element) => ({
+  element,
+  guideLink: guideLinks.find((link) => link.hash === '#' + element.id),
+  art: element.querySelector('.room-art'),
+  mount: element.querySelector('.room-model'),
+  open: element.querySelector('.enable-model'),
+  controls: element.querySelector('.model-controls'),
+  status: element.querySelector('.model-status'),
+}));
 
-let selected;
+const canvas = document.createElement('canvas');
+canvas.className = 'room-canvas';
+canvas.setAttribute('aria-hidden', 'true');
+
+let currentRoom;
+let modelSession;
 let viewer;
-let drag;
+let viewerPromise;
+let contextLost = false;
+let pointer;
+let scrollFrame = 0;
 
-function viewerState(ready) {
-  stage.dataset.state = ready ? 'interactive' : 'still';
-  controls.hidden = !ready;
-  status.textContent = ready ? (touchInput.matches ? 'Swipe to rotate' : 'Drag to rotate') : 'Concept render';
+function resizeModel() {
+  if (!modelSession || modelSession.room.element.dataset.modelState !== 'interactive') return;
+  const { mount } = modelSession.room;
+  viewer.resize(mount.clientWidth, mount.clientHeight);
+  viewer.drawFrame();
 }
 
-function select(tab, { updateAddress = true } = {}) {
-  const next = tab.dataset.object;
-  if (next === selected) return;
-  selected = next;
-  for (const item of tabs) {
-    const isActive = item === tab;
-    item.setAttribute('aria-selected', String(isActive));
-    item.tabIndex = isActive ? 0 : -1;
-    infos.get(item.dataset.object).hidden = !isActive;
-  }
+const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resizeModel) : null;
+if (!resizeObserver) window.addEventListener('resize', resizeModel);
 
-  stage.dataset.model = selected;
-  poster.src = infos.get(selected).querySelector('img').src;
-  stage.querySelector('.model-visual').classList.remove('change-view');
-  requestAnimationFrame(() => stage.querySelector('.model-visual').classList.add('change-view'));
-  viewer?.show(selected);
-  if (updateAddress) history.replaceState(null, '', '#' + selected);
+function stopDragging() {
+  const id = pointer?.id;
+  pointer = undefined;
+  canvas.classList.remove('is-dragging');
+  if (id !== undefined && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
 }
 
-function syncSelection() {
-  const tab = tabs.find((item) => item.hash === location.hash);
-  if (tab) select(tab, { updateAddress: false });
+function closeModel({ restoreFocus = false, message = '' } = {}) {
+  if (!modelSession) return;
+  const { room } = modelSession;
+  const controlsHadFocus = room.controls.contains(document.activeElement);
+  modelSession = undefined;
+
+  stopDragging();
+  resizeObserver?.disconnect();
+  viewer?.setVisible(false);
+  canvas.remove();
+
+  room.element.dataset.modelState = 'still';
+  room.open.hidden = false;
+  room.controls.hidden = true;
+  room.status.textContent = message;
+  if (restoreFocus || controlsHadFocus) room.open.focus({ preventScroll: true });
 }
 
-switcher.setAttribute('role', 'tablist');
-for (const [index, tab] of tabs.entries()) {
-  const info = infos.get(tab.dataset.object);
-  tab.setAttribute('role', 'tab');
-  tab.setAttribute('aria-controls', info.id);
-  info.setAttribute('role', 'tabpanel');
-  info.setAttribute('aria-labelledby', tab.id);
-  info.tabIndex = 0;
-  tab.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    select(tab);
-  });
-  tab.addEventListener('keydown', (event) => {
-    const positions = {
-      ArrowLeft: (index + tabs.length - 1) % tabs.length,
-      ArrowRight: (index + 1) % tabs.length,
-      Home: 0,
-      End: tabs.length - 1,
-    };
-    if (event.key === ' ') {
-      event.preventDefault();
-      select(tab);
+function getViewer() {
+  viewerPromise ??= import('./viewer.js')
+    .then(({ createViewer }) => {
+      viewer = createViewer(canvas, {
+        onContextLost(lost) {
+          contextLost = lost;
+          if (lost) closeModel({ message: '3D was interrupted. The still view is available.' });
+        },
+      });
+      return viewer;
+    })
+    .catch((error) => {
+      viewerPromise = undefined;
+      throw error;
+    });
+  return viewerPromise;
+}
+
+async function openModel(room) {
+  if (modelSession?.room === room) return;
+  closeModel();
+  const session = { room };
+  modelSession = session;
+  room.element.dataset.modelState = 'loading';
+  room.status.textContent = 'Loading 3D view…';
+
+  try {
+    const ready = await getViewer();
+    if (modelSession !== session) return;
+    if (!ready || contextLost) {
+      closeModel({ message: '3D is unavailable. The still view is available.' });
       return;
     }
-    if (!Object.hasOwn(positions, event.key)) return;
-    event.preventDefault();
-    const next = tabs[positions[event.key]];
-    next.focus();
-    select(next);
-  });
-}
 
-stage.hidden = false;
-document.documentElement.classList.add('has-collection');
-syncSelection();
-if (!selected) select(tabs[0], { updateAddress: false });
-window.addEventListener('hashchange', syncSelection);
+    const openHadFocus = document.activeElement === room.open;
+    room.mount.append(canvas);
+    room.element.dataset.modelState = 'interactive';
+    ready.show(room.element.dataset.exhibit);
+    ready.setVisible(true);
+    resizeModel();
+    resizeObserver?.observe(room.mount);
 
-async function loadViewer() {
-  try {
-    const { createViewer } = await import('./viewer.js');
-    viewer = createViewer(canvas, { onContextLost: (lost) => viewerState(!lost) });
-    if (!viewer) return;
-
-    const visual = canvas.parentElement;
-    const sizeViewer = () => viewer.resize(visual.clientWidth, visual.clientHeight);
-    sizeViewer();
-    viewer.show(selected);
-    viewer.drawFrame();
-    viewerState(true);
-
-    if ('ResizeObserver' in window) new ResizeObserver(sizeViewer).observe(visual);
-    else window.addEventListener('resize', sizeViewer);
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        const inView = entry.intersectionRatio >= 0.12;
-        viewer.setVisible(inView);
-        if (inView) viewer.drawFrame();
-        stage.toggleAttribute('data-canvas-in-view', inView);
-      }, { threshold: 0.12 }).observe(visual);
-    } else {
-      stage.setAttribute('data-canvas-in-view', '');
+    room.controls.hidden = false;
+    room.open.hidden = true;
+    room.status.textContent = 'Drag to rotate or use the rotation controls.';
+    if (openHadFocus) room.controls.querySelector('.rotate-left')?.focus({ preventScroll: true });
+  } catch {
+    if (modelSession === session) {
+      closeModel({ message: '3D could not load. The still view is available.' });
     }
-  } catch (error) {
-    console.warn('The interactive model is unavailable.', error);
   }
 }
 
-if ('IntersectionObserver' in window) {
-  const loader = new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    loadViewer();
-  }, { rootMargin: '180px' });
-  loader.observe(stage);
-} else {
-  loadViewer();
+for (const room of rooms) {
+  room.element.dataset.modelState = 'still';
+  room.open.hidden = false;
+  room.open.addEventListener('click', () => openModel(room));
+  room.controls.querySelector('.rotate-left').addEventListener('click', () => viewer?.rotate(-Math.PI / 6));
+  room.controls.querySelector('.rotate-right').addEventListener('click', () => viewer?.rotate(Math.PI / 6));
+  room.controls.querySelector('.reset-view').addEventListener('click', () => viewer?.reset());
+  room.controls.querySelector('.close-model').addEventListener('click', () => closeModel({ restoreFocus: true }));
+  room.controls.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeModel({ restoreFocus: true });
+  });
 }
 
 canvas.addEventListener('pointerdown', (event) => {
-  if (!viewer || drag || event.button !== 0) return;
-  drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  if (!modelSession || pointer || event.button !== 0) return;
+  pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
   canvas.setPointerCapture(event.pointerId);
   canvas.classList.add('is-dragging');
 });
+
 canvas.addEventListener('pointermove', (event) => {
-  if (drag?.id !== event.pointerId) return;
-  const dx = event.clientX - drag.x;
-  const dy = event.pointerType === 'touch' ? 0 : event.clientY - drag.y;
-  drag.x = event.clientX;
-  drag.y = event.clientY;
+  if (pointer?.id !== event.pointerId) return;
+  const dx = event.clientX - pointer.x;
+  const dy = event.pointerType === 'touch' ? 0 : event.clientY - pointer.y;
+  pointer.x = event.clientX;
+  pointer.y = event.clientY;
   viewer.rotate(dx * 0.011, dy * 0.008, true);
 });
-canvas.addEventListener('lostpointercapture', () => {
-  drag = undefined;
-  canvas.classList.remove('is-dragging');
-});
 
-controls.querySelector('.rotate-left').addEventListener('click', () => viewer?.rotate(-Math.PI / 6));
-controls.querySelector('.rotate-right').addEventListener('click', () => viewer?.rotate(Math.PI / 6));
-controls.querySelector('.reset-view').addEventListener('click', () => viewer?.reset());
+canvas.addEventListener('lostpointercapture', stopDragging);
 
-const angle = document.querySelector('#fold-angle');
-const foldValue = document.querySelector('#fold-value');
-const foldStage = document.querySelector('.fold-stage');
-let manualFold = false;
-
-function setFold(degrees) {
-  angle.value = degrees;
-  foldStage.style.setProperty('--fold-angle', `${degrees}deg`);
-  foldValue.value = `${degrees}°`;
-  angle.setAttribute('aria-valuetext', `${degrees} degrees`);
-}
-
-angle.closest('.fold-control').hidden = false;
-angle.addEventListener('input', () => {
-  manualFold = true;
-  setFold(angle.valueAsNumber);
-});
-
-const hero = document.querySelector('.hero');
-const heading = document.querySelector('.section-heading');
-const collection = document.querySelector('.objects');
-const gallery = document.querySelector('.collection-body');
-const bend = document.querySelector('.bend-frame');
-const foldDemo = document.querySelector('.fold-demo');
-let motionFrame = 0;
-
-function clampProgress(value) {
-  return Math.max(0, Math.min(1, value));
-}
-
-function enterProgress(top, start, end) {
-  const progress = clampProgress((start - top) / (start - end));
-  return progress * progress * (3 - 2 * progress);
-}
-
-function renderScroll() {
-  motionFrame = 0;
-  if (reducedMotion.matches) return;
-
+function updateWalkthrough() {
+  scrollFrame = 0;
   const viewport = window.innerHeight;
-  const heroTop = hero.getBoundingClientRect().top;
-  const headingTop = heading.getBoundingClientRect().top / viewport;
-  const galleryTop = gallery.getBoundingClientRect().top / viewport;
-  const bendTop = bend.getBoundingClientRect().top / viewport;
-  const foldTop = foldDemo.getBoundingClientRect().top / viewport;
+  const readingLine = viewport * 0.46;
+  const roomBounds = rooms.map((room) => ({ room, bounds: room.element.getBoundingClientRect() }));
+  const activeArt = modelSession?.room.art.getBoundingClientRect();
+  const nextRoom = roomBounds.find(({ bounds }) => bounds.top <= readingLine && bounds.bottom > readingLine)?.room;
 
-  const photoDrift = clampProgress(-heroTop / (viewport * .7)) * 1.4;
-  hero.style.setProperty('--photo-drift', `${photoDrift.toFixed(3)}%`);
-  collection.style.setProperty('--chapter-enter', enterProgress(headingTop, .97, .68).toFixed(3));
-  collection.style.setProperty('--gallery-enter', enterProgress(galleryTop, .96, .47).toFixed(3));
-  bend.style.setProperty('--bend-enter', enterProgress(bendTop, .95, .62).toFixed(3));
+  for (const { room, bounds } of roomBounds) {
+    if (bounds.top < viewport * 0.84 && bounds.bottom > 0) room.element.classList.add('is-in-view');
+  }
 
-  if (!manualFold) {
-    const angleAtScroll = Math.round(72 * enterProgress(foldTop, .95, .48));
-    if (angle.valueAsNumber !== angleAtScroll) setFold(angleAtScroll);
+  if (nextRoom !== currentRoom) {
+    currentRoom?.element.classList.remove('is-current');
+    currentRoom?.guideLink?.removeAttribute('aria-current');
+    nextRoom?.element.classList.add('is-current');
+    nextRoom?.guideLink?.setAttribute('aria-current', 'location');
+    currentRoom = nextRoom;
+  }
+
+  if (activeArt) {
+    const visible = Math.min(activeArt.bottom, viewport) - Math.max(activeArt.top, 0);
+    if (visible < Math.min(activeArt.height * 0.18, 100)) closeModel();
   }
 }
 
-function queueScroll() {
-  if (!motionFrame && !reducedMotion.matches) motionFrame = requestAnimationFrame(renderScroll);
+function requestWalkthroughUpdate() {
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(updateWalkthrough);
 }
 
-window.addEventListener('scroll', queueScroll, { passive: true });
-window.addEventListener('resize', queueScroll);
-reducedMotion.addEventListener('change', () => {
-  if (reducedMotion.matches && !manualFold) setFold(Number(angle.defaultValue));
-  else queueScroll();
-});
-queueScroll();
+document.documentElement.classList.add('gallery-enhanced');
+window.addEventListener('scroll', requestWalkthroughUpdate, { passive: true });
+window.addEventListener('resize', requestWalkthroughUpdate);
+window.addEventListener('hashchange', requestWalkthroughUpdate);
+window.addEventListener('pageshow', requestWalkthroughUpdate);
+requestWalkthroughUpdate();
